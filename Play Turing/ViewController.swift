@@ -33,7 +33,7 @@ let ALERT_TEXT_COLOR = UIColor.red
 let ALERT_BG_COLOR = UIColor.yellow
 let ALERT_BORDER_COLOR = UIColor.black
 
-class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate, UIGestureRecognizerDelegate {
+class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate, UIGestureRecognizerDelegate, UIAdaptivePresentationControllerDelegate {
     
     var playMachine: TuringMachine!
     var challenge: TuringChallenge!
@@ -60,7 +60,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         return true
     }
     
-    func addConstraint(_ v: UIView, at: NSLayoutAttribute, v2: AnyObject?, at2: NSLayoutAttribute, c: CGFloat = 0) {
+    func addConstraint(_ v: UIView, at: NSLayoutConstraint.Attribute, v2: AnyObject?, at2: NSLayoutConstraint.Attribute, c: CGFloat = 0) {
         view.addConstraint(NSLayoutConstraint(item: v, attribute: at, relatedBy: .equal, toItem: v2, attribute: at2, multiplier: 1, constant: c))
     }
     
@@ -76,7 +76,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        //self.navigationController?.toolbarHidden = false
+        pausePlayback()
     }
 
     override func viewDidLoad() {
@@ -86,10 +86,10 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         //self.navigationController?.navigationBar.backgroundColor = UIColor.white
         self.view.backgroundColor = VIEW_BACKGROUND_COLOR
         // Do any additional setup after loading the view, typically from a nib.
-        hintButton = UIBarButtonItem(title: "Hint", style: UIBarButtonItemStyle.plain, target: self, action: #selector(ViewController.hint(_:)))
-        resetButton = UIBarButtonItem(title: "Reset", style: UIBarButtonItemStyle.plain, target: self, action: #selector(ViewController.reset(_:)))
-        addRuleButton = UIBarButtonItem(title: "Add Rule", style: UIBarButtonItemStyle.plain, target: self, action: #selector(ViewController.addRule(_:)))
-        self.toolbarItems = [addRuleButton, UIBarButtonItem(barButtonSystemItem: UIBarButtonSystemItem.flexibleSpace, target: nil, action: nil), hintButton, UIBarButtonItem(barButtonSystemItem: UIBarButtonSystemItem.flexibleSpace, target: nil, action: nil), resetButton]
+        hintButton = UIBarButtonItem(title: "Hint", style: UIBarButtonItem.Style.plain, target: self, action: #selector(ViewController.hint(_:)))
+        resetButton = UIBarButtonItem(title: "Reset", style: UIBarButtonItem.Style.plain, target: self, action: #selector(ViewController.reset(_:)))
+        addRuleButton = UIBarButtonItem(title: "Add Rule", style: UIBarButtonItem.Style.plain, target: self, action: #selector(ViewController.addRule(_:)))
+        self.toolbarItems = [addRuleButton, UIBarButtonItem(barButtonSystemItem: UIBarButtonItem.SystemItem.flexibleSpace, target: nil, action: nil), hintButton, UIBarButtonItem(barButtonSystemItem: UIBarButtonItem.SystemItem.flexibleSpace, target: nil, action: nil), resetButton]
         
         playButton = TuringButtonView(frame: CGRect.zero)
         playButton.translatesAutoresizingMaskIntoConstraints = false
@@ -99,16 +99,16 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         addConstraint(playButton, at: .leading, v2: view, at2: .leading, c: playButtonPadding)
         addConstraint(playButton, at: .trailing, v2: view, at2: .trailing, c: -playButtonPadding)
         addConstraint(playButton, at: .height, v2: nil, at2: .notAnAttribute, c:playButtonHeight)
-        addConstraint(playButton, at: .bottom, v2: self.bottomLayoutGuide, at2: .top, c: -playButtonPadding)
-        playButton.action = { ()->Void in
-            self.play(self.playButton)
+        addConstraint(playButton, at: .bottom, v2: self.view.safeAreaLayoutGuide, at2: .bottom, c: -playButtonPadding)
+        playButton.action = { [weak self] in
+            self?.play()
         }
         
-        fastForwardButton = UIBarButtonItem(barButtonSystemItem: UIBarButtonSystemItem.fastForward, target: self, action: #selector(ViewController.fastForward(_:)))
+        fastForwardButton = UIBarButtonItem(barButtonSystemItem: UIBarButtonItem.SystemItem.fastForward, target: self, action: #selector(ViewController.fastForward(_:)))
         self.navigationItem.rightBarButtonItem = fastForwardButton
         
-        goalTapeView = TuringTapeView(frame: CGRect.zero, delegate: self, id: 1)
-        playTapeView = TuringTapeView(frame: CGRect.zero, delegate: self, id: 0)
+        goalTapeView = TuringTapeView(frame: .zero, delegate: self, id: 1, accessibilityPrefix: "goal")
+        playTapeView = TuringTapeView(frame: .zero, delegate: self, id: 0, accessibilityPrefix: "machine")
         self.view.addSubview(goalTapeView)
         self.view.addSubview(playTapeView)
         
@@ -144,15 +144,15 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         tapeHeadView.translatesAutoresizingMaskIntoConstraints = false
         ruleScrollView.translatesAutoresizingMaskIntoConstraints = false
         
-        view.addConstraint(NSLayoutConstraint(item: goalTapeView, attribute: NSLayoutAttribute.leading, relatedBy: NSLayoutRelation.equal, toItem: view, attribute: NSLayoutAttribute.leading, multiplier: 1, constant: 0))
-        view.addConstraint(NSLayoutConstraint(item: goalTapeView, attribute: NSLayoutAttribute.trailing, relatedBy: NSLayoutRelation.equal, toItem: view, attribute: NSLayoutAttribute.trailing, multiplier: 1, constant: 0))
+        view.addConstraint(NSLayoutConstraint(item: goalTapeView, attribute: NSLayoutConstraint.Attribute.leading, relatedBy: NSLayoutConstraint.Relation.equal, toItem: view, attribute: NSLayoutConstraint.Attribute.leading, multiplier: 1, constant: 0))
+        view.addConstraint(NSLayoutConstraint(item: goalTapeView, attribute: NSLayoutConstraint.Attribute.trailing, relatedBy: NSLayoutConstraint.Relation.equal, toItem: view, attribute: NSLayoutConstraint.Attribute.trailing, multiplier: 1, constant: 0))
         
         addConstraint(playTapeView, at: .leading, v2: view, at2: .leading)
         addConstraint(playTapeView, at: .trailing, v2: view, at2: .trailing)
         //addConstraint(backButton, at: .Trailing, v2: view, at2: .Trailing)
         //let topGuide = self.topLayoutGuide as AnyObject?
         
-        addConstraint(tapeLabel, at: .top, v2: self.topLayoutGuide, at2: .bottom, c: 5) // some buffer to top
+        addConstraint(tapeLabel, at: .top, v2: self.view.safeAreaLayoutGuide, at2: .top, c: 5) // some buffer to top
         addConstraint(goalTapeView, at: .top, v2: goalLabel, at2: .bottom)
         addConstraint(goalTapeView, at: .height, v2: nil, at2: .notAnAttribute, c: TAPE_HEIGHT)
         //addConstraint(goalLabel, at: .CenterY, v2: backButton, at2: .CenterY)
@@ -216,9 +216,8 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
             flashAlert("Normal speed")
         }
         if let timerRunning = timer {
-            let userInfo: AnyObject? = timerRunning.userInfo as AnyObject?
             timerRunning.invalidate()
-            timer = Timer.scheduledTimer(timeInterval: stepDelay, target: self, selector: #selector(ViewController.nextStep(_:)), userInfo: userInfo, repeats: true)
+            timer = Timer.scheduledTimer(timeInterval: stepDelay, target: self, selector: #selector(ViewController.nextStep(_:)), userInfo: nil, repeats: true)
         }
     }
     
@@ -227,16 +226,27 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
     }
     
     func cancelNewRule() {
-        self.dismiss(animated: true, completion: nil)
         editingRule = nil
+        dismissRuleEditor()
+    }
+
+    private func dismissRuleEditor() {
+        dismiss(animated: true) { [weak self] in
+            self?.presentCompletionIfPossible()
+        }
+    }
+
+    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        editingRule = nil
+        presentCompletionIfPossible()
     }
     
-    @objc func addRule(_ sender: UIButton) {
-        let ruleForCurrentState = playMachine.ruleToUse()
-        if ruleForCurrentState != nil {
-            
-        } else if playMachine.state <= challenge.maxState {
-            editingRule = Rule(movingDirection: .left, state: playMachine.state, read: playMachine.read())
+    @objc func addRule(_ sender: UIBarButtonItem) {
+        editingRule = nil
+        if playMachine.ruleToUse() == nil,
+           playMachine.state <= challenge.maxState,
+           let read = playMachine.read() {
+            editingRule = Rule(movingDirection: .left, state: playMachine.state, read: read)
         }
         self.performSegue(withIdentifier: "addrule", sender: sender)
     }
@@ -248,6 +258,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
     
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         if segue.identifier == "addrule" {
+            segue.destination.presentationController?.delegate = self
             let dest = (segue.destination as! UINavigationController).viewControllers.last as! AddRuleViewController
             if let rule = editingRule {
                 dest.startingState = rule.state
@@ -280,7 +291,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         tap.delegate = self
         newRuleLabel.addGestureRecognizer(tap)
         let swiper = UISwipeGestureRecognizer(target: self, action: #selector(ViewController.ruleSwiped(_:)))
-        swiper.direction = UISwipeGestureRecognizerDirection.left
+        swiper.direction = .left
         newRuleLabel.addGestureRecognizer(swiper)
         //ruleScrollView.contentSize = CGSizeMake(view.frame.width, CGFloat(rules.count)*(RULE_HEIGHT+RULE_SPACING))
         rulesContainer.addSubview(newRuleLabel)
@@ -303,7 +314,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         if let wasRule = editingRule {
             editingRule = nil
             if wasRule != rule {
-                if let i = playMachine.rules.index(of: wasRule) {
+                if let i = playMachine.rules.firstIndex(of: wasRule) {
                     deleteRuleAtIndex(i)
                 }
             }
@@ -325,17 +336,17 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         resetWithRules(rules)
         
         ruleLabels[indexToReplace!].attributedText = rule.preview
-        self.dismiss(animated: true, completion: nil)
+        dismissRuleEditor()
     }
   
     @objc func ruleTapped(_ tap: UITapGestureRecognizer) {
         //touchUp(tap.view!)
-        let index = self.ruleLabels.index(of: tap.view as! UILabel)!
+        let index = self.ruleLabels.firstIndex(of: tap.view as! UILabel)!
         editRule(playMachine.rules[index])
     }
   
     @objc func ruleSwiped(_ swipe: UISwipeGestureRecognizer) {
-        let index = self.ruleLabels.index(of: swipe.view as! UILabel)!
+        let index = self.ruleLabels.firstIndex(of: swipe.view as! UILabel)!
         // delete rule at index
         deleteRuleAtIndex(index)
     }
@@ -381,7 +392,8 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
             labelToRemove.alpha = 0
             }, completion: { (a) -> Void in
                 labelToRemove.removeFromSuperview()
-        }) 
+        })
+        rulesContainerHeight.constant = ruleLabels.isEmpty ? 0 : CGFloat(ruleLabels.count) * (RULE_HEIGHT + RULE_SPACING) + 10
     }
     /*
     func touchDown(view: UIView) {
@@ -412,24 +424,31 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
             self.timer = nil
             resetWithRules(playMachine.rules)
             playButton.title = "Play"
-            playButton.enabled = true
+            playButton.isEnabled = true
         }
     }
     
     var timer: Timer?
-    func play(_ button: TuringButtonView) {
-        if button.title == "Pause" {
-            self.timer?.invalidate()
-            self.timer = nil
-            button.title="Play"
+    private var completedMachine: TuringMachine?
+    private var pendingCompletionAccuracy: Double?
+
+    private func pausePlayback() {
+        timer?.invalidate()
+        timer = nil
+        playButton.title = "Play"
+    }
+
+    func play() {
+        if timer != nil {
+            pausePlayback()
             return
         }
         if playMachine.rules.count == 0 {
             flashAlerts("Your Turing Machine needs rules to run", "Tap Hint if you're stuck")
         } else {
-            button.title="Pause"
+            playButton.title = "Pause"
             resetButton.title = "Reset"
-            self.timer = Timer.scheduledTimer(timeInterval: stepDelay, target: self, selector: #selector(ViewController.nextStep(_:)), userInfo: button, repeats: true)
+            timer = Timer.scheduledTimer(timeInterval: stepDelay, target: self, selector: #selector(ViewController.nextStep(_:)), userInfo: nil, repeats: true)
             self.updateUI()
         }
     }
@@ -447,23 +466,21 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
                 flashAlerts("This challenge requires an end-state", "You must finish in q\(challenge.maxState+1)")
             }
             highlightRule(nil)
-            let button = timer.userInfo as! TuringButtonView
-            button.title = "Play"
-            button.enabled = false
-            timer.invalidate()
-            self.timer = nil
+            pausePlayback()
+            playButton.isEnabled = false
         }
         self.updateUI()
     }
     
     func tapAtIndex(_ index: Int, forView view: TuringTapeView) {
+        guard view === playTapeView, completedMachine !== playMachine else { return }
         self.step()
     }
     
     func step() {
-        self.timer?.invalidate()
-        self.timer = nil
+        pausePlayback()
         if let rule = self.playMachine.step() {
+            resetButton.title = "Reset"
             highlightRule(rule)
         } else if self.playMachine.rules.count > 0 {
             highlightRule(nil)
@@ -500,6 +517,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
             
         }
         self.ruleScrollView.flashScrollIndicators()
+        presentCompletionIfPossible()
     }
     func numberOfCharacters(forView view: TuringTapeView) -> Int {
         return challenge.startTape.count
@@ -521,15 +539,14 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         self.title = challenge.name
         challenge.storeRules(rules)
         //println("new rules")
-        timer?.invalidate()
-        timer = nil
-        playButton.enabled = true
-        playButton.title = "Play"
+        pausePlayback()
+        completedMachine = nil
+        pendingCompletionAccuracy = nil
+        playButton.isEnabled = true
         resetButton.title = "Reload"
         if self.playMachine != nil {
             highlightRule(nil)
         }
-        playButton.title = "Play"
         self.playMachine = TuringMachine(rules: rules, initialTape: challenge.startTape, tapeIndex: challenge.startIndex, initialState: challenge.startState)
         updateUI()
     }
@@ -604,12 +621,37 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
     }
     
     func calculateAccuracy(andThen callback: @escaping (Double)->Void) {
+        let index = challenge.index
+        let rules = playMachine.rules
         OperationQueue().addOperation { () -> Void in
-            let accuracy = TuringChallenge.challengeAccuracy(forIndex: self.challenge.index)
+            let accuracy = TuringChallenge.challengeAccuracy(forIndex: index, rules: rules)
             OperationQueue.main.addOperation { () -> Void in
                 callback(accuracy)
             }
         }
+    }
+
+    private func presentCompletionIfPossible() {
+        guard let accuracy = pendingCompletionAccuracy,
+              viewIfLoaded?.window != nil,
+              navigationController?.topViewController === self,
+              presentedViewController == nil else { return }
+        pendingCompletionAccuracy = nil
+
+        let percentage = Int(round(accuracy * 100))
+        let alert = UIAlertController(title: "Challenge completed with accuracy \(percentage)%", message: nil, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Play Again", style: .default) { _ in
+            self.reloadChallenge()
+        })
+        alert.addAction(UIAlertAction(title: "Select Level", style: .default) { _ in
+            self.navigationController?.popViewController(animated: true)
+        })
+        if challenge.index < MAX_CHALLENGE_INDEX {
+            alert.addAction(UIAlertAction(title: "Next Level", style: .default) { _ in
+                self.loadNextChallenge()
+            })
+        }
+        present(alert, animated: true)
     }
     
     func updateUI() {
@@ -621,27 +663,18 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
             newRuleLabelWithRule(playMachine.rules[ruleLabels.count])
         }
         
-        if playMachine.tape == challenge.goalTape && (!challenge.requiresEndState || playMachine.state > challenge.maxState) {
+        if playMachine.matchesGoal(challenge.goalTape, finalStateMustBe: challenge.requiredEndState) {
+            guard completedMachine !== playMachine else { return }
             // win
-            timer?.invalidate()
-            timer = nil
-            playButton.title = "Play"
+            let machine = playMachine!
+            completedMachine = machine
+            pausePlayback()
+            playButton.isEnabled = false
             flashAlert("Testing on 100 random tapes...")
-            self.calculateAccuracy(andThen: { (accuracy) -> Void in
-                let percentage =  Int(round(accuracy*100))
-                var alert = UIAlertController(title: "Challenge completed with accuracy \(percentage)%", message: nil, preferredStyle: UIAlertControllerStyle.alert)
-                alert.addAction(UIAlertAction(title: "Play Again", style: UIAlertActionStyle.default, handler: { (action) -> Void in
-                    self.reloadChallenge()
-                }))
-                alert.addAction(UIAlertAction(title: "Select Level", style: UIAlertActionStyle.default, handler: { (action) -> Void in
-                    _ = self.navigationController?.popViewController(animated: true)
-                }))
-                if self.challenge.index < MAX_CHALLENGE_INDEX {
-                    alert.addAction(UIAlertAction(title: "Next Level", style: UIAlertActionStyle.default, handler: { (action) -> Void in
-                        self.loadNextChallenge()
-                    }))
-                }
-                self.present(alert, animated: true, completion: nil)
+            self.calculateAccuracy(andThen: { [weak self] accuracy in
+                guard let self, self.playMachine === machine else { return }
+                self.pendingCompletionAccuracy = accuracy
+                self.presentCompletionIfPossible()
             })
             return
         }
@@ -671,7 +704,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
             colorChange()
         }
         if onscreen {
-            UIView.animate(withDuration: stepDelay, delay: 0, options: UIViewAnimationOptions(), animations: layoutAndColorChange, completion: nil)
+            UIView.animate(withDuration: stepDelay, delay: 0, options: [], animations: layoutAndColorChange, completion: nil)
         } else {
             colorChange()
         }
@@ -684,4 +717,3 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
 
 
 }
-

@@ -7,25 +7,23 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		820118AB0000000000000001 /* Play_TuringUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 820118AB0000000000000002 /* Play_TuringUITests.swift */; };
 		9B4C207D1B2CC1C800D1DB61 /* TuringButtonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4C207C1B2CC1C800D1DB61 /* TuringButtonView.swift */; };
 		9B4C207F1B2D277200D1DB61 /* TuringSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4C207E1B2D277200D1DB61 /* TuringSettingsViewController.swift */; };
 		9B4C20811B2D294C00D1DB61 /* TuringSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4C20801B2D294C00D1DB61 /* TuringSettings.swift */; };
-		9B4C20821B2D294C00D1DB61 /* TuringSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4C20801B2D294C00D1DB61 /* TuringSettings.swift */; };
 		9B4C20841B2D2F2B00D1DB61 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B4C20831B2D2F2B00D1DB61 /* StoreKit.framework */; };
 		9BB4A68F1B1EDBBB002E3F4B /* TuringChallengeSelectorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB4A68E1B1EDBBB002E3F4B /* TuringChallengeSelectorViewController.swift */; };
 		9BDFBFC61B1E76F200C0A0AB /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDFBFC51B1E76F200C0A0AB /* AppDelegate.swift */; };
 		9BDFBFC81B1E76F200C0A0AB /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDFBFC71B1E76F200C0A0AB /* ViewController.swift */; };
 		9BDFBFCB1B1E76F200C0A0AB /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 9BDFBFC91B1E76F200C0A0AB /* Main.storyboard */; };
 		9BDFBFCD1B1E76F200C0A0AB /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9BDFBFCC1B1E76F200C0A0AB /* Images.xcassets */; };
-		9BDFBFD01B1E76F200C0A0AB /* LaunchScreen.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9BDFBFCE1B1E76F200C0A0AB /* LaunchScreen.xib */; };
+		9BDFBFD01B1E76F200C0A0AB /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 9BDFBFCE1B1E76F200C0A0AB /* LaunchScreen.storyboard */; };
 		9BDFBFDC1B1E76F200C0A0AB /* Play_TuringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDFBFDB1B1E76F200C0A0AB /* Play_TuringTests.swift */; };
 		9BDFBFE61B1E774800C0A0AB /* TuringMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDFBFE51B1E774800C0A0AB /* TuringMachine.swift */; };
-		9BDFBFE71B1E774800C0A0AB /* TuringMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDFBFE51B1E774800C0A0AB /* TuringMachine.swift */; };
 		9BDFBFE91B1E8B5400C0A0AB /* TuringTapeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDFBFE81B1E8B5400C0A0AB /* TuringTapeView.swift */; };
 		9BDFBFEB1B1E9F4400C0A0AB /* TuringHeadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDFBFEA1B1E9F4400C0A0AB /* TuringHeadView.swift */; };
 		9BDFBFED1B1EAC0600C0A0AB /* AddRuleViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDFBFEC1B1EAC0600C0A0AB /* AddRuleViewController.swift */; };
 		9BDFBFEF1B1ED79900C0A0AB /* TuringChallenge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDFBFEE1B1ED79900C0A0AB /* TuringChallenge.swift */; };
-		9BDFBFF01B1ED79900C0A0AB /* TuringChallenge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDFBFEE1B1ED79900C0A0AB /* TuringChallenge.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,6 +37,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		820118AB0000000000000002 /* Play_TuringUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Play_TuringUITests.swift; sourceTree = "<group>"; };
+		820118AB0000000000000003 /* Play TuringUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Play TuringUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		9B4C207C1B2CC1C800D1DB61 /* TuringButtonView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TuringButtonView.swift; sourceTree = "<group>"; };
 		9B4C207E1B2D277200D1DB61 /* TuringSettingsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TuringSettingsViewController.swift; sourceTree = "<group>"; };
 		9B4C20801B2D294C00D1DB61 /* TuringSettings.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TuringSettings.swift; sourceTree = "<group>"; };
@@ -50,7 +50,7 @@
 		9BDFBFC71B1E76F200C0A0AB /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
 		9BDFBFCA1B1E76F200C0A0AB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		9BDFBFCC1B1E76F200C0A0AB /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
-		9BDFBFCF1B1E76F200C0A0AB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/LaunchScreen.xib; sourceTree = "<group>"; };
+		9BDFBFCF1B1E76F200C0A0AB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		9BDFBFD51B1E76F200C0A0AB /* Play TuringTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Play TuringTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		9BDFBFDA1B1E76F200C0A0AB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9BDFBFDB1B1E76F200C0A0AB /* Play_TuringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Play_TuringTests.swift; sourceTree = "<group>"; };
@@ -80,12 +80,21 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		820118AB0000000000000004 /* Play TuringUITests */ = {
+			isa = PBXGroup;
+			children = (
+				820118AB0000000000000002 /* Play_TuringUITests.swift */,
+			);
+			path = "Play TuringUITests";
+			sourceTree = "<group>";
+		};
 		9BDFBFB71B1E76F200C0A0AB = {
 			isa = PBXGroup;
 			children = (
 				9B4C20831B2D2F2B00D1DB61 /* StoreKit.framework */,
 				9BDFBFC21B1E76F200C0A0AB /* Play Turing */,
 				9BDFBFD81B1E76F200C0A0AB /* Play TuringTests */,
+				820118AB0000000000000004 /* Play TuringUITests */,
 				9BDFBFC11B1E76F200C0A0AB /* Products */,
 			);
 			sourceTree = "<group>";
@@ -95,6 +104,7 @@
 			children = (
 				9BDFBFC01B1E76F200C0A0AB /* Play Turing.app */,
 				9BDFBFD51B1E76F200C0A0AB /* Play TuringTests.xctest */,
+				820118AB0000000000000003 /* Play TuringUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -115,7 +125,7 @@
 				9BDFBFEA1B1E9F4400C0A0AB /* TuringHeadView.swift */,
 				9BDFBFC91B1E76F200C0A0AB /* Main.storyboard */,
 				9BDFBFCC1B1E76F200C0A0AB /* Images.xcassets */,
-				9BDFBFCE1B1E76F200C0A0AB /* LaunchScreen.xib */,
+				9BDFBFCE1B1E76F200C0A0AB /* LaunchScreen.storyboard */,
 				9BDFBFC31B1E76F200C0A0AB /* Supporting Files */,
 			);
 			path = "Play Turing";
@@ -149,6 +159,22 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		820118AB0000000000000005 /* Play TuringUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 820118AB0000000000000006 /* Build configuration list for PBXNativeTarget "Play TuringUITests" */;
+			buildPhases = (
+				820118AB0000000000000007 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9BDFBFD71B1E76F200C0A0AB /* PBXTargetDependency */,
+			);
+			name = "Play TuringUITests";
+			productName = "Play TuringUITests";
+			productReference = 820118AB0000000000000003 /* Play TuringUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		9BDFBFBF1B1E76F200C0A0AB /* Play Turing */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 9BDFBFDF1B1E76F200C0A0AB /* Build configuration list for PBXNativeTarget "Play Turing" */;
@@ -192,9 +218,13 @@
 			attributes = {
 				LastSwiftMigration = 0720;
 				LastSwiftUpdateCheck = 0720;
-				LastUpgradeCheck = 0800;
+				LastUpgradeCheck = 2660;
 				ORGANIZATIONNAME = ShipShape;
 				TargetAttributes = {
+					820118AB0000000000000005 = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = 9BDFBFBF1B1E76F200C0A0AB;
+					};
 					9BDFBFBF1B1E76F200C0A0AB = {
 						CreatedOnToolsVersion = 6.3.2;
 						DevelopmentTeam = 63934CMXQD;
@@ -224,6 +254,7 @@
 			targets = (
 				9BDFBFBF1B1E76F200C0A0AB /* Play Turing */,
 				9BDFBFD41B1E76F200C0A0AB /* Play TuringTests */,
+				820118AB0000000000000005 /* Play TuringUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -234,7 +265,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9BDFBFCB1B1E76F200C0A0AB /* Main.storyboard in Resources */,
-				9BDFBFD01B1E76F200C0A0AB /* LaunchScreen.xib in Resources */,
+				9BDFBFD01B1E76F200C0A0AB /* LaunchScreen.storyboard in Resources */,
 				9BDFBFCD1B1E76F200C0A0AB /* Images.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -249,6 +280,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		820118AB0000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				820118AB0000000000000001 /* Play_TuringUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9BDFBFBC1B1E76F200C0A0AB /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -271,9 +310,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				9BDFBFE71B1E774800C0A0AB /* TuringMachine.swift in Sources */,
-				9B4C20821B2D294C00D1DB61 /* TuringSettings.swift in Sources */,
-				9BDFBFF01B1ED79900C0A0AB /* TuringChallenge.swift in Sources */,
 				9BDFBFDC1B1E76F200C0A0AB /* Play_TuringTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -297,17 +333,39 @@
 			name = Main.storyboard;
 			sourceTree = "<group>";
 		};
-		9BDFBFCE1B1E76F200C0A0AB /* LaunchScreen.xib */ = {
+		9BDFBFCE1B1E76F200C0A0AB /* LaunchScreen.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
 				9BDFBFCF1B1E76F200C0A0AB /* Base */,
 			);
-			name = LaunchScreen.xib;
+			name = LaunchScreen.storyboard;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		820118AB0000000000000008 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = play.turing.shipshapmath.com.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = "Play Turing";
+			};
+			name = Debug;
+		};
+		820118AB0000000000000009 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = play.turing.shipshapmath.com.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = "Play Turing";
+			};
+			name = Release;
+		};
 		9BDFBFDD1B1E76F200C0A0AB /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -327,7 +385,7 @@
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Development";
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 63934CMXQD;
@@ -348,10 +406,9 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				PROVISIONING_PROFILE = "a4cf1799-5f81-45c0-8960-f40e7843bd6a";
 				SDKROOT = iphoneos;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -377,7 +434,7 @@
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Development";
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 63934CMXQD;
@@ -391,11 +448,10 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
-				PROVISIONING_PROFILE = "a4cf1799-5f81-45c0-8960-f40e7843bd6a";
 				SDKROOT = iphoneos;
-				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
+				SWIFT_COMPILATION_MODE = wholemodule;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
 			};
@@ -405,13 +461,13 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "Apple Development";
 				INFOPLIST_FILE = "Play Turing/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = play.turing.shipshapmath.com;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 4.0;
+				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
 		};
@@ -419,13 +475,13 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "Apple Development";
 				INFOPLIST_FILE = "Play Turing/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = play.turing.shipshapmath.com;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 4.0;
+				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
 		};
@@ -445,7 +501,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = "Ship-Shape.$(PRODUCT_NAME:rfc1034identifier)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 4.0;
+				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Play Turing.app/Play Turing";
 			};
 			name = Debug;
@@ -462,7 +518,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = "Ship-Shape.$(PRODUCT_NAME:rfc1034identifier)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 4.0;
+				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Play Turing.app/Play Turing";
 			};
 			name = Release;
@@ -470,6 +526,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		820118AB0000000000000006 /* Build configuration list for PBXNativeTarget "Play TuringUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				820118AB0000000000000008 /* Debug */,
+				820118AB0000000000000009 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		9BDFBFBB1B1E76F200C0A0AB /* Build configuration list for PBXProject "Play Turing" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
