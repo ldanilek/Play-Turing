@@ -33,7 +33,7 @@ let ALERT_TEXT_COLOR = UIColor.red
 let ALERT_BG_COLOR = UIColor.yellow
 let ALERT_BORDER_COLOR = UIColor.black
 
-class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate, UIGestureRecognizerDelegate {
+class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate, UIGestureRecognizerDelegate, UIAdaptivePresentationControllerDelegate {
     
     var playMachine: TuringMachine!
     var challenge: TuringChallenge!
@@ -226,8 +226,19 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
     }
     
     func cancelNewRule() {
-        self.dismiss(animated: true, completion: nil)
         editingRule = nil
+        dismissRuleEditor()
+    }
+
+    private func dismissRuleEditor() {
+        dismiss(animated: true) { [weak self] in
+            self?.presentCompletionIfPossible()
+        }
+    }
+
+    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        editingRule = nil
+        presentCompletionIfPossible()
     }
     
     @objc func addRule(_ sender: UIBarButtonItem) {
@@ -247,6 +258,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
     
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         if segue.identifier == "addrule" {
+            segue.destination.presentationController?.delegate = self
             let dest = (segue.destination as! UINavigationController).viewControllers.last as! AddRuleViewController
             if let rule = editingRule {
                 dest.startingState = rule.state
@@ -324,7 +336,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         resetWithRules(rules)
         
         ruleLabels[indexToReplace!].attributedText = rule.preview
-        self.dismiss(animated: true, completion: nil)
+        dismissRuleEditor()
     }
   
     @objc func ruleTapped(_ tap: UITapGestureRecognizer) {
@@ -418,6 +430,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
     
     var timer: Timer?
     private var completedMachine: TuringMachine?
+    private var pendingCompletionAccuracy: Double?
 
     private func pausePlayback() {
         timer?.invalidate()
@@ -504,6 +517,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
             
         }
         self.ruleScrollView.flashScrollIndicators()
+        presentCompletionIfPossible()
     }
     func numberOfCharacters(forView view: TuringTapeView) -> Int {
         return challenge.startTape.count
@@ -527,6 +541,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         //println("new rules")
         pausePlayback()
         completedMachine = nil
+        pendingCompletionAccuracy = nil
         playButton.isEnabled = true
         resetButton.title = "Reload"
         if self.playMachine != nil {
@@ -615,6 +630,29 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
             }
         }
     }
+
+    private func presentCompletionIfPossible() {
+        guard let accuracy = pendingCompletionAccuracy,
+              viewIfLoaded?.window != nil,
+              navigationController?.topViewController === self,
+              presentedViewController == nil else { return }
+        pendingCompletionAccuracy = nil
+
+        let percentage = Int(round(accuracy * 100))
+        let alert = UIAlertController(title: "Challenge completed with accuracy \(percentage)%", message: nil, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Play Again", style: .default) { _ in
+            self.reloadChallenge()
+        })
+        alert.addAction(UIAlertAction(title: "Select Level", style: .default) { _ in
+            self.navigationController?.popViewController(animated: true)
+        })
+        if challenge.index < MAX_CHALLENGE_INDEX {
+            alert.addAction(UIAlertAction(title: "Next Level", style: .default) { _ in
+                self.loadNextChallenge()
+            })
+        }
+        present(alert, animated: true)
+    }
     
     func updateUI() {
         tapeHeadView.setState(self.playMachine.state)
@@ -634,23 +672,9 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
             playButton.isEnabled = false
             flashAlert("Testing on 100 random tapes...")
             self.calculateAccuracy(andThen: { [weak self] accuracy in
-                guard let self, self.playMachine === machine,
-                      self.navigationController?.topViewController === self,
-                      self.presentedViewController == nil else { return }
-                let percentage =  Int(round(accuracy*100))
-                let alert = UIAlertController(title: "Challenge completed with accuracy \(percentage)%", message: nil, preferredStyle: .alert)
-                alert.addAction(UIAlertAction(title: "Play Again", style: UIAlertAction.Style.default, handler: { (action) -> Void in
-                    self.reloadChallenge()
-                }))
-                alert.addAction(UIAlertAction(title: "Select Level", style: UIAlertAction.Style.default, handler: { (action) -> Void in
-                    _ = self.navigationController?.popViewController(animated: true)
-                }))
-                if self.challenge.index < MAX_CHALLENGE_INDEX {
-                    alert.addAction(UIAlertAction(title: "Next Level", style: UIAlertAction.Style.default, handler: { (action) -> Void in
-                        self.loadNextChallenge()
-                    }))
-                }
-                self.present(alert, animated: true, completion: nil)
+                guard let self, self.playMachine === machine else { return }
+                self.pendingCompletionAccuracy = accuracy
+                self.presentCompletionIfPossible()
             })
             return
         }

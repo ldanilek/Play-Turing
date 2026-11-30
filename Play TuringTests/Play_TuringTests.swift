@@ -74,6 +74,67 @@ class Play_TuringTests: XCTestCase {
         XCTAssertEqual(savedRules.first?.write, rule.write)
         XCTAssertEqual(savedRules.first?.direction, rule.direction)
     }
+
+    @MainActor
+    func testCompletionAppearsAfterCancellingRuleEditor() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let originalWindow = scene.keyWindow
+        let window = UIWindow(windowScene: scene)
+        let storyboard = UIStoryboard(name: "Main", bundle: Bundle(for: ViewController.self))
+        let navigation = try XCTUnwrap(storyboard.instantiateInitialViewController() as? UINavigationController)
+        let selector = try XCTUnwrap(navigation.topViewController as? TuringChallengeSelectorViewController)
+        let key = UUID().uuidString
+        window.rootViewController = navigation
+        window.makeKeyAndVisible()
+        defer {
+            navigation.dismiss(animated: false)
+            window.isHidden = true
+            originalWindow?.makeKey()
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+        selector.loadViewIfNeeded()
+        let firstRow = try XCTUnwrap(selector.tapes.first)
+        let selectorIsVisible = await waitUntil { selector.view.window != nil }
+        XCTAssertTrue(selectorIsVisible)
+        UIView.performWithoutAnimation {
+            selector.tapAtIndex(0, forView: firstRow)
+        }
+        let game = try XCTUnwrap(navigation.topViewController as? ViewController)
+        game.challenge = TuringChallenge(startTape: [blank], goalTape: ["1"], startIndex: 0,
+                                         startState: 0, allowedCharacters: [blank, "1"], maxState: 0, name: key)
+        game.loadViewIfNeeded()
+        let gameIsVisible = await waitUntil { game.view.window != nil }
+        XCTAssertTrue(gameIsVisible)
+        game.resetWithRules([Rule(state: 0, read: blank, newState: 0, write: "1", direction: .right)])
+        game.stepDelay = 1
+        game.play()
+        game.addRule(game.addRuleButton)
+        let editorNavigation = try XCTUnwrap(game.presentedViewController as? UINavigationController)
+        let editor = try XCTUnwrap(editorNavigation.topViewController as? AddRuleViewController)
+
+        let solved = await waitUntil { game.playMachine.tape == ["1"] }
+        XCTAssertTrue(solved, "The running machine should solve while the editor is still presented.")
+        try await Task.sleep(for: .milliseconds(250))
+        XCTAssertTrue(game.presentedViewController === editorNavigation)
+        XCTAssertFalse(game.playButton.isEnabled)
+
+        editor.cancel()
+
+        let showedScore = await waitUntil {
+            (game.presentedViewController as? UIAlertController)?.title == "Challenge completed with accuracy 100%"
+        }
+        XCTAssertTrue(showedScore, "The completion score should appear after cancelling the editor.")
+        XCTAssertTrue((game.presentedViewController as? UIAlertController)?.actions.contains { $0.title == "Next Level" } == true)
+    }
+
+    @MainActor
+    private func waitUntil(_ condition: () -> Bool) async -> Bool {
+        for _ in 0..<100 {
+            if condition() { return true }
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        return false
+    }
     
     func testPerformanceExample() {
         // This is an example of a performance test case.
