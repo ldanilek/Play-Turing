@@ -77,10 +77,7 @@ class TuringSettingsViewController: UIViewController {
         alert.addAction(UIAlertAction(title: "OK", style: .default))
         present(alert, animated: true)
     }
-    @IBAction func buttonPressed(_ sender: AnyObject) {
-        _ = self.navigationController?.popViewController(animated: true)
-    }
-    @IBOutlet weak var mybutton: UIButton!
+
     override func viewDidLoad() {
         super.viewDidLoad()
         self.view.backgroundColor = VIEW_BACKGROUND_COLOR

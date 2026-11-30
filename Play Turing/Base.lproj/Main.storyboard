@@ -46,23 +46,15 @@
                                     <action selector="restorePurchase:" destination="fjM-oz-Y7t" eventType="touchUpInside" id="AFk-2z-gUa"/>
                                 </connections>
                             </button>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="1uD-RX-c29">
-                                <state key="normal" title="Button"/>
-                                <connections>
-                                    <action selector="buttonPressed:" destination="fjM-oz-Y7t" eventType="touchUpInside" id="iPI-7O-Uru"/>
-                                </connections>
-                            </button>
                         </subviews>
                         <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
                             <constraint firstItem="cVa-q0-EwH" firstAttribute="leading" secondItem="V7c-aM-Anx" secondAttribute="leading" id="2FU-eq-coV"/>
                             <constraint firstItem="cVa-q0-EwH" firstAttribute="width" secondItem="Yat-0F-FZP" secondAttribute="width" id="2Ny-WW-xa7"/>
                             <constraint firstItem="cVa-q0-EwH" firstAttribute="centerY" secondItem="Yat-0F-FZP" secondAttribute="centerY" constant="0.5" id="6oa-OG-eN7"/>
-                            <constraint firstItem="1uD-RX-c29" firstAttribute="centerY" secondItem="V7c-aM-Anx" secondAttribute="centerY" id="AjP-HL-ubM"/>
                             <constraint firstItem="V7c-aM-Anx" firstAttribute="top" secondItem="cVa-q0-EwH" secondAttribute="bottom" constant="8" id="E7m-CI-p8s"/>
                             <constraint firstItem="cVa-q0-EwH" firstAttribute="top" secondItem="tDR-dK-hAu" secondAttribute="bottom" constant="8" id="Gls-WX-Ht3"/>
                             <constraint firstItem="cVa-q0-EwH" firstAttribute="trailing" secondItem="V7c-aM-Anx" secondAttribute="trailing" id="IYf-3h-bZg"/>
-                            <constraint firstItem="1uD-RX-c29" firstAttribute="centerX" secondItem="Yat-0F-FZP" secondAttribute="centerX" id="Q4J-pa-DI1"/>
                             <constraint firstItem="o2Y-Ti-XX2" firstAttribute="top" secondItem="efn-2J-ZF6" secondAttribute="bottom" constant="8" id="TOu-PR-gwN"/>
                             <constraint firstItem="efn-2J-ZF6" firstAttribute="top" secondItem="V7c-aM-Anx" secondAttribute="bottom" constant="8" id="TyP-pp-rTU"/>
                             <constraint firstItem="efn-2J-ZF6" firstAttribute="leading" secondItem="PxU-cc-QY6" secondAttribute="leadingMargin" id="XHY-6V-EnF"/>
@@ -74,7 +66,6 @@
                     </view>
                     <connections>
                         <outlet property="aboutTextView" destination="efn-2J-ZF6" id="uOz-dd-ulU"/>
-                        <outlet property="mybutton" destination="1uD-RX-c29" id="Uif-4r-60v"/>
                         <outlet property="restorePurchaseButton" destination="V7c-aM-Anx" id="ykq-sU-fMP"/>
                         <outlet property="unlockHintsButton" destination="cVa-q0-EwH" id="3lA-UG-YCO"/>
                     </connections>

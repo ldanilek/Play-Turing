@@ -40,6 +40,20 @@ final class Play_TuringUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Select Level"].waitForExistence(timeout: 5))
     }
 
+    func testSettingsReturnsToSelectorUsingNavigationBackButton() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let selector = app.navigationBars["Select Level"]
+        XCTAssertTrue(selector.waitForExistence(timeout: 5))
+        selector.buttons["Settings"].tap()
+        let settings = app.navigationBars["Settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Button"].exists)
+        settings.buttons["Levels"].tap()
+        XCTAssertTrue(selector.waitForExistence(timeout: 5))
+    }
+
     func testAddRuleAndRunMachine() {
         let app = XCUIApplication()
         app.launchArguments = ["-Getting Started", "()"]
