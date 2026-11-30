@@ -2,6 +2,30 @@ import XCTest
 
 @MainActor
 final class Play_TuringUITests: XCTestCase {
+    func testSaveSecondRuleAfterSteppingAllOn() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-All On", "()"]
+        app.launch()
+
+        app.buttons["level-row-0-cell-3"].tap()
+        XCTAssertTrue(app.navigationBars["All On"].waitForExistence(timeout: 5))
+        app.buttons["Add Rule"].tap()
+        let editor = app.navigationBars["Edit Rule"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["rule-read-cell-1"].label, "0")
+        app.buttons["rule-write-cell-2"].tap()
+        app.buttons["Save"].tap()
+        XCTAssertTrue(editor.waitForNonExistence(timeout: 5))
+
+        app.buttons["machine-cell-0"].tap()
+        app.buttons["Add Rule"].tap()
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["rule-read-cell-1"].label, "1")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(editor.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Play"].isHittable)
+    }
+
     func testLaunchAndOpenChallengeFromSelector() {
         let app = XCUIApplication()
         app.launch()
