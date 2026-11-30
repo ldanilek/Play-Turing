@@ -17,65 +17,24 @@ let BUTTON_TEXT_COLOR = UIColor.white
 let BUTTON_FONT_SIZE: CGFloat = 25
 let BUTTON_FONT = UIFont(name: MAIN_FONT_NAME, size: BUTTON_FONT_SIZE)
 
-class TuringButtonView: UIView {
-    
-    var label: UILabel!
-    
+class TuringButtonView: UIButton {
     var title: String? {
         didSet {
-            label.text = title
+            setTitle(title, for: .normal)
         }
     }
-    
-    var enabled: Bool = true {
-        didSet {
-            label.alpha = enabled ? 1 : 0.4
-        }
-    }
-    
-    var pressed: Bool = false {
-        didSet {
-            if pressed {
-                label.alpha = 0.4
-            } else {
-                label.alpha = 1
-            }
-        }
-    }
-    
+
     var action: ()->Void = {}
-    
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        super.touchesBegan(touches, with: event)
-        if enabled {
-            pressed = true
-        }
-    }
-    
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        if enabled {
-            pressed = false
-            self.action()
-        }
-    }
-    
+
     override init(frame: CGRect) {
         super.init(frame: frame)
-        self.layer.cornerRadius = 8
-        self.backgroundColor = BUTTON_BG_COLOR
-        
-        self.isUserInteractionEnabled = true
-        label = UILabel(frame: CGRect.zero)
-        addSubview(label)
-        label.translatesAutoresizingMaskIntoConstraints = false
-        label.textAlignment = NSTextAlignment.center
-        label.font = BUTTON_FONT
-        label.textColor = BUTTON_TEXT_COLOR
-        addConstraint(NSLayoutConstraint(item: self, attribute: .top, relatedBy: .equal, toItem: label, attribute: .top, multiplier: 1, constant: 0))
-        addConstraint(NSLayoutConstraint(item: self, attribute: .bottom, relatedBy: .equal, toItem: label, attribute: .bottom, multiplier: 1, constant: 0))
-        addConstraint(NSLayoutConstraint(item: self, attribute: .trailing, relatedBy: .equal, toItem: label, attribute: .trailing, multiplier: 1, constant: 0))
-        addConstraint(NSLayoutConstraint(item: self, attribute: .leading, relatedBy: .equal, toItem: label, attribute: .leading, multiplier: 1, constant: 0))
-        
+        layer.cornerRadius = 8
+        backgroundColor = BUTTON_BG_COLOR
+        titleLabel?.font = BUTTON_FONT
+        setTitleColor(BUTTON_TEXT_COLOR, for: .normal)
+        setTitleColor(BUTTON_TEXT_COLOR.withAlphaComponent(0.4), for: .disabled)
+        setTitleColor(BUTTON_TEXT_COLOR.withAlphaComponent(0.4), for: .highlighted)
+        addAction(UIAction { [weak self] _ in self?.action() }, for: .primaryActionTriggered)
     }
     
     required init?(coder aDecoder: NSCoder) {

@@ -62,8 +62,8 @@ class AddRuleViewController: UIViewController, UIPickerViewDataSource, UIPickerV
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        self.readingCharPicker.selectRow(possibleCharacters.index(of: readingCharacter) ?? 0, inComponent: 0, animated: true)
-        self.writingCharPicker.selectRow(possibleCharacters.index(of: writeCharacter) ?? 0, inComponent: 0, animated: true)
+        self.readingCharPicker.selectRow(possibleCharacters.firstIndex(of: readingCharacter) ?? 0, inComponent: 0, animated: true)
+        self.writingCharPicker.selectRow(possibleCharacters.firstIndex(of: writeCharacter) ?? 0, inComponent: 0, animated: true)
     }
     
     func characterAtIndex(_ index: Int, forView view: TuringTapeView) -> String {
@@ -89,15 +89,15 @@ class AddRuleViewController: UIViewController, UIPickerViewDataSource, UIPickerV
     }
 
     override func viewDidLoad() {
-        readingCharacter = possibleCharacters[possibleCharacters.index(of: readingCharacter) ?? 0]
-        writeCharacter = possibleCharacters[possibleCharacters.index(of: writeCharacter) ?? 0]
+        readingCharacter = possibleCharacters[possibleCharacters.firstIndex(of: readingCharacter) ?? 0]
+        writeCharacter = possibleCharacters[possibleCharacters.firstIndex(of: writeCharacter) ?? 0]
         
         super.viewDidLoad()
         self.navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(AddRuleViewController.cancel))
         self.navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .save, target: self, action: #selector(AddRuleViewController.save))
         // Do any additional setup after loading the view.
-        self.startingStateStepper.value = Double(startingState)
         self.startingStateStepper.maximumValue = Double(maxState)
+        self.startingStateStepper.value = Double(startingState)
         
         if hasFinalState {
             self.endStateStepper.maximumValue = Double(maxState+1)
@@ -110,7 +110,7 @@ class AddRuleViewController: UIViewController, UIPickerViewDataSource, UIPickerV
             self.endStateStepper.isHidden = true
             self.startingStateStepper.isHidden = true
         }
-        conditionTape = TuringTapeView(frame: CGRect.zero, delegate: self, id: 0)
+        conditionTape = TuringTapeView(frame: .zero, delegate: self, id: 0, accessibilityPrefix: "rule-read")
         conditionTape.translatesAutoresizingMaskIntoConstraints = false
         self.conditionTapeSuperview.addSubview(conditionTape)
         view.addConstraint(NSLayoutConstraint(item: conditionTape, attribute: .leading, relatedBy: .equal, toItem: conditionTapeSuperview, attribute: .leading, multiplier: 1, constant: 0))
@@ -118,7 +118,7 @@ class AddRuleViewController: UIViewController, UIPickerViewDataSource, UIPickerV
         view.addConstraint(NSLayoutConstraint(item: conditionTape, attribute: .top, relatedBy: .equal, toItem: conditionTapeSuperview, attribute: .top, multiplier: 1, constant: 0))
         view.addConstraint(NSLayoutConstraint(item: conditionTape, attribute: .bottom, relatedBy: .equal, toItem: conditionTapeSuperview, attribute: .bottom, multiplier: 1, constant: 0))
         
-        resultTape = TuringTapeView(frame: CGRect.zero, delegate: self, id: 1)
+        resultTape = TuringTapeView(frame: .zero, delegate: self, id: 1, accessibilityPrefix: "rule-write")
         self.resultTapeSuperview.addSubview(resultTape)
         resultTape.translatesAutoresizingMaskIntoConstraints = false
         view.addConstraint(NSLayoutConstraint(item: resultTape, attribute: .leading, relatedBy: .equal, toItem: resultTapeSuperview, attribute: .leading, multiplier: 1, constant: 0))
@@ -148,8 +148,8 @@ class AddRuleViewController: UIViewController, UIPickerViewDataSource, UIPickerV
         view.addConstraint(NSLayoutConstraint(item: resultTapeHead, attribute: .width, relatedBy: .equal, toItem: nil, attribute: .notAnAttribute, multiplier: 0, constant: TAPE_HEAD_WIDTH))
         view.addConstraint(NSLayoutConstraint(item: resultTapeHead, attribute: .height, relatedBy: .equal, toItem: nil, attribute: .notAnAttribute, multiplier: 0, constant: TAPE_HEAD_HEIGHT))
         
-        self.readingCharPicker.selectRow(possibleCharacters.index(of: readingCharacter) ?? 0, inComponent: 0, animated: false)
-        self.writingCharPicker.selectRow(possibleCharacters.index(of: writeCharacter) ?? 0, inComponent: 0, animated: false)
+        self.readingCharPicker.selectRow(possibleCharacters.firstIndex(of: readingCharacter) ?? 0, inComponent: 0, animated: false)
+        self.writingCharPicker.selectRow(possibleCharacters.firstIndex(of: writeCharacter) ?? 0, inComponent: 0, animated: false)
         
         self.resultTapeHead.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(AddRuleViewController.swipeHead(_:))))
         self.resultTapeHead.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(AddRuleViewController.tapResultState(_:))))
@@ -160,7 +160,7 @@ class AddRuleViewController: UIViewController, UIPickerViewDataSource, UIPickerV
     }
     
     @objc func tapResultState(_ tap: UITapGestureRecognizer) {
-        self.endStateStepper.value = Double((Int(self.endStateStepper.value) + 1) % (self.maxState + 1))
+        self.endStateStepper.value = Double((Int(self.endStateStepper.value) + 1) % (Int(self.endStateStepper.maximumValue) + 1))
         self.endStateChanged(endStateStepper)
     }
     
