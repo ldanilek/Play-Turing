@@ -12,7 +12,8 @@
                     <view key="view" contentMode="scaleToFill" id="launch-view">
                         <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
                         <subviews>
-                            <label text="Play Turing" textAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="launch-title">
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Play Turing" textAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="launch-title">
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 <fontDescription key="fontDescription" type="boldSystem" pointSize="36"/>
                                 <color key="textColor" white="0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                             </label>
@@ -20,8 +21,8 @@
                         <viewLayoutGuide key="safeArea" id="launch-safe-area"/>
                         <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                         <constraints>
-                            <constraint firstItem="launch-title" firstAttribute="centerX" secondItem="launch-safe-area" secondAttribute="centerX" id="launch-center-x"/>
-                            <constraint firstItem="launch-title" firstAttribute="centerY" secondItem="launch-safe-area" secondAttribute="centerY" id="launch-center-y"/>
+                            <constraint firstItem="launch-title" firstAttribute="centerX" secondItem="launch-view" secondAttribute="centerX" id="launch-center-x"/>
+                            <constraint firstItem="launch-title" firstAttribute="centerY" secondItem="launch-view" secondAttribute="centerY" id="launch-center-y"/>
                         </constraints>
                     </view>
                 </viewController>
