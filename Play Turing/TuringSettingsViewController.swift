@@ -13,16 +13,20 @@ class TuringSettingsViewController: UIViewController {
 
     private let settings = TuringSettings.sharedInstance
     private var price: String?
-    private var purchasePending = false
+    private var loadingPrice = false
+    private var purchaseInProgress = false
 
     @IBAction func unlockAllHints(_ sender: UIButton) {
-        setPurchaseControlsEnabled(false)
+        beginPurchaseOperation()
         unlockHintsButton.setTitle("Buying...", for: .normal)
         Task {
+            defer { endPurchaseOperation() }
             do {
                 switch try await settings.purchaseHints() {
                 case .pending:
-                    purchasePending = true
+                    if !settings.hintsUnlocked {
+                        showPurchaseMessage("Purchase is pending approval.")
+                    }
                 case .userCancelled:
                     break
                 default:
@@ -33,13 +37,25 @@ class TuringSettingsViewController: UIViewController {
             } catch {
                 showPurchaseMessage("Could not complete the purchase.")
             }
-            updatePurchaseControls()
         }
     }
 
+    @objc private func hintsEntitlementDidChange() {
+        if !settings.hintsUnlocked && price == nil && !loadingPrice {
+            loadingPrice = true
+            Task {
+                price = await settings.loadHintsPrice()
+                loadingPrice = false
+                updatePurchaseControls()
+            }
+        }
+        updatePurchaseControls()
+    }
+
     @IBAction func restorePurchase(_ sender: UIButton) {
-        setPurchaseControlsEnabled(false)
+        beginPurchaseOperation()
         Task {
+            defer { endPurchaseOperation() }
             do {
                 try await settings.restoreHints()
                 if !settings.hintsUnlocked {
@@ -48,24 +64,30 @@ class TuringSettingsViewController: UIViewController {
             } catch {
                 showPurchaseMessage("Could not restore the purchase.")
             }
-            updatePurchaseControls()
         }
     }
 
-    private func setPurchaseControlsEnabled(_ enabled: Bool) {
-        unlockHintsButton.isEnabled = enabled
-        restorePurchaseButton?.isEnabled = enabled
+    private func beginPurchaseOperation() {
+        purchaseInProgress = true
+        unlockHintsButton.isEnabled = false
+        restorePurchaseButton?.isEnabled = false
+    }
+
+    private func endPurchaseOperation() {
+        purchaseInProgress = false
+        updatePurchaseControls()
     }
 
     private func updatePurchaseControls() {
+        guard !purchaseInProgress else { return }
         restorePurchaseButton?.isEnabled = !settings.hintsUnlocked
-        unlockHintsButton.isEnabled = !settings.hintsUnlocked && !purchasePending && price != nil
+        unlockHintsButton.isEnabled = !settings.hintsUnlocked && price != nil
         if settings.hintsUnlocked {
             unlockHintsButton.setTitle("Bought", for: .normal)
-        } else if purchasePending {
-            unlockHintsButton.setTitle("Purchase Pending", for: .normal)
         } else if let price {
             unlockHintsButton.setTitle("Buy (\(price))", for: .normal)
+        } else if loadingPrice {
+            unlockHintsButton.setTitle("Loading Price...", for: .normal)
         } else {
             unlockHintsButton.setTitle("Unavailable", for: .normal)
         }
@@ -83,16 +105,9 @@ class TuringSettingsViewController: UIViewController {
         self.view.backgroundColor = VIEW_BACKGROUND_COLOR
         aboutTextView.isEditable = false
         aboutTextView.backgroundColor = VIEW_BACKGROUND_COLOR
-        unlockHintsButton.setTitle("Loading Price...", for: .normal)
-        unlockHintsButton.isEnabled = false
-        if settings.hintsUnlocked {
-            updatePurchaseControls()
-        } else {
-            Task {
-                price = await settings.loadHintsPrice()
-                updatePurchaseControls()
-            }
-        }
+        NotificationCenter.default.addObserver(self, selector: #selector(hintsEntitlementDidChange),
+                                               name: TuringSettings.hintsEntitlementDidChange, object: nil)
+        hintsEntitlementDidChange()
         self.aboutTextView.attributedText = settings.aboutText
         // Do any additional setup after loading the view.
     }
