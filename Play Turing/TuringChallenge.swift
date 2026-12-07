@@ -90,6 +90,7 @@ class TuringChallenge: NSObject {
     var hints: [String] = []
     
     var requiresEndState = false
+    var requiredEndState: State? { requiresEndState ? maxState + 1 : nil }
     
     var uniqueID: String {
         //return "\(startTape) \(goalTape) \(startIndex) \(startState) \(allowedCharacters) \(maxState) \(name)"
@@ -117,10 +118,18 @@ class TuringChallenge: NSObject {
     }
     
     func storedRules() -> [Rule] {
-        let r = UserDefaults.standard.object(forKey: uniqueID) as? [AnyObject]
-        return (r?.map { (obj)->Rule in
-            return Rule(stored: obj)
-        }) ?? []
+        let rules = UserDefaults.standard.array(forKey: uniqueID) ?? []
+        let highestState = requiredEndState ?? maxState
+        var seenRules = Set<Rule>()
+        return rules.compactMap { entry in
+            guard let rule = Rule(stored: entry),
+                  (0...maxState).contains(rule.state),
+                  (0...highestState).contains(rule.newState),
+                  allowedCharacters.contains(rule.read),
+                  allowedCharacters.contains(rule.write),
+                  seenRules.insert(rule).inserted else { return nil }
+            return rule
+        }
     }
     
     init(startTape: Tape, goalTape: Tape, startIndex: Int, startState: State, allowedCharacters: [Character] = lotsaChars, maxState: Int = 10, name: String = "") {
@@ -352,14 +361,13 @@ class TuringChallenge: NSObject {
         self.index = index
     }
     
-    class func challengeAccuracy(forIndex index: Int) -> Double {
+    class func challengeAccuracy(forIndex index: Int, rules: [Rule]) -> Double {
         let dataPoints = 100
         var countSolvedTimes = 0
         for _ in 0 ..< dataPoints {
             let challenge = TuringChallenge(index: index)
-            let machine = TuringMachine(rules: challenge.storedRules(), initialTape: challenge.startTape, tapeIndex: challenge.startIndex, initialState: challenge.startState)
-            let mustEndState: Int? = challenge.requiresEndState ? challenge.maxState+1 : nil
-            let completed = machine.solve(challenge.goalTape, finalStateMustBe: mustEndState)
+            let machine = TuringMachine(rules: rules, initialTape: challenge.startTape, tapeIndex: challenge.startIndex, initialState: challenge.startState)
+            let completed = machine.solve(challenge.goalTape, finalStateMustBe: challenge.requiredEndState)
             if completed {
                 countSolvedTimes += 1
             }

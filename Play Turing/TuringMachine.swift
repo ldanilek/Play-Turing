@@ -110,13 +110,15 @@ struct Rule: Hashable {
         dict["direction"] = NSNumber(value: (direction == Direction.left) as Bool)
         return dict.copy() as AnyObject
     }
-    init(stored: AnyObject) {
-        let dict = stored as! NSDictionary
-        self.state = (dict["state"] as! NSNumber).intValue
-        self.newState = (dict["newState"] as! NSNumber).intValue
-        self.read = Character(String(dict["read"] as! NSString))
-        self.write = Character(String(dict["write"] as! NSString))
-        self.direction = (dict["direction"] as! NSNumber).boolValue ? Direction.left : Direction.right
+    init?(stored: Any) {
+        guard let dict = stored as? [String: Any],
+              let state = dict["state"] as? Int,
+              let newState = dict["newState"] as? Int,
+              let read = dict["read"] as? String, read.count == 1,
+              let write = dict["write"] as? String, write.count == 1,
+              let movesLeft = dict["direction"] as? Bool else { return nil }
+        self.init(state: state, read: Character(read), newState: newState,
+                  write: Character(write), direction: movesLeft ? .left : .right)
     }
 }
 
@@ -158,7 +160,8 @@ class TuringMachine: NSObject {
         index += 1
     }
     
-    func read() -> Character {
+    func read() -> Character? {
+        guard tape.indices.contains(index) else { return nil }
         return tape[index]
     }
     
@@ -181,23 +184,14 @@ class TuringMachine: NSObject {
     }
     
     func ruleToUse() -> Rule? {
-        let read = self.read()
-        
-        self.statesUsed.insert(self.state)
-        self.charsSeen.insert(read)
-        
-        for rule in self.rules {
-            if rule.read == read && rule.state == self.state {
-                return rule
-            }
-        }
-        return nil
+        guard let read = read() else { return nil }
+        return rules.first { $0.read == read && $0.state == state }
     }
     
     func step() -> Rule? {
-        if index<0 || index>=tape.count {
-            return nil
-        }
+        guard let read = read() else { return nil }
+        statesUsed.insert(state)
+        charsSeen.insert(read)
         if let rule = self.ruleToUse() {
             self.runRule(rule)
             return rule
@@ -206,25 +200,17 @@ class TuringMachine: NSObject {
         }
     }
     
+    func matchesGoal(_ goalTape: Tape, finalStateMustBe: State?) -> Bool {
+        return tape == goalTape && (finalStateMustBe == nil || state == finalStateMustBe)
+    }
+
     func solve(_ goalTape: Tape, finalStateMustBe: Int?) -> Bool {
-        var iterations = 0
-        while iterations < 1000 {
-            if let finalState = finalStateMustBe {
-                if tape == goalTape && state == finalState {
-                    return true
-                }
-            } else if tape == goalTape {
+        for _ in 0..<1000 {
+            if matchesGoal(goalTape, finalStateMustBe: finalStateMustBe) {
                 return true
             }
-            if index < 0 || index >= tape.count {
-                return false
-            }
-            let ruleUsed = step()
-            if ruleUsed == nil {
-                return false
-            }
-            iterations += 1
+            guard step() != nil else { return false }
         }
-        return false
+        return matchesGoal(goalTape, finalStateMustBe: finalStateMustBe)
     }
 }

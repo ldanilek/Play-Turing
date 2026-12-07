@@ -11,67 +11,104 @@ import StoreKit
 
 class TuringSettingsViewController: UIViewController {
 
+    private let settings = TuringSettings.sharedInstance
+    private var price: String?
+    private var loadingPrice = false
+    private var purchaseInProgress = false
+
     @IBAction func unlockAllHints(_ sender: UIButton) {
-        self.unlockHintsButton.isEnabled = false
-        self.unlockHintsButton.setTitle("Buying...", for: .normal)
+        beginPurchaseOperation()
+        unlockHintsButton.setTitle("Buying...", for: .normal)
         Task {
-            let result = try? await TuringSettings.sharedInstance.purchaseHints()
-            if TuringSettings.sharedInstance.hintsUnlocked {
-                self.hintsEntitlementDidChange()
-            } else {
-                if case .pending = result { return }
-                self.unlockHintsButton.setTitle("Buy Failed", for: .normal)
+            defer { endPurchaseOperation() }
+            do {
+                switch try await settings.purchaseHints() {
+                case .pending:
+                    if !settings.hintsUnlocked {
+                        showPurchaseMessage("Purchase is pending approval.")
+                    }
+                case .userCancelled:
+                    break
+                default:
+                    if !settings.hintsUnlocked {
+                        showPurchaseMessage("Could not verify the purchase.")
+                    }
+                }
+            } catch {
+                showPurchaseMessage("Could not complete the purchase.")
             }
         }
     }
 
     @objc private func hintsEntitlementDidChange() {
-        guard TuringSettings.sharedInstance.hintsUnlocked else { return }
-        unlockHintsButton.isEnabled = false
-        unlockHintsButton.setTitle("Bought", for: .normal)
-        restorePurchaseButton?.isEnabled = false
+        if !settings.hintsUnlocked && price == nil && !loadingPrice {
+            loadingPrice = true
+            Task {
+                price = await settings.loadHintsPrice()
+                loadingPrice = false
+                updatePurchaseControls()
+            }
+        }
+        updatePurchaseControls()
     }
+
     @IBAction func restorePurchase(_ sender: UIButton) {
-        //
-        //self.restorePurchaseButton?.setTitle("Restoring...", forState: .Normal)
+        beginPurchaseOperation()
         Task {
-            try? await TuringSettings.sharedInstance.restoreHints()
-            if TuringSettings.sharedInstance.hintsUnlocked {
-                self.restorePurchaseButton?.isEnabled = false
-                self.restorePurchaseButton?.setTitle("Restored", for: .normal)
-                self.unlockHintsButton.isEnabled = false
-                self.unlockHintsButton.setTitle("Bought", for: .normal)
+            defer { endPurchaseOperation() }
+            do {
+                try await settings.restoreHints()
+                if !settings.hintsUnlocked {
+                    showPurchaseMessage("No hint purchase was found.")
+                }
+            } catch {
+                showPurchaseMessage("Could not restore the purchase.")
             }
         }
     }
-    @IBAction func buttonPressed(_ sender: AnyObject) {
-        _ = self.navigationController?.popViewController(animated: true)
+
+    private func beginPurchaseOperation() {
+        purchaseInProgress = true
+        unlockHintsButton.isEnabled = false
+        restorePurchaseButton?.isEnabled = false
     }
-    @IBOutlet weak var mybutton: UIButton!
+
+    private func endPurchaseOperation() {
+        purchaseInProgress = false
+        updatePurchaseControls()
+    }
+
+    private func updatePurchaseControls() {
+        guard !purchaseInProgress else { return }
+        restorePurchaseButton?.isEnabled = !settings.hintsUnlocked
+        unlockHintsButton.isEnabled = !settings.hintsUnlocked && price != nil
+        if settings.hintsUnlocked {
+            unlockHintsButton.setTitle("Bought", for: .normal)
+        } else if let price {
+            unlockHintsButton.setTitle("Buy (\(price))", for: .normal)
+        } else if loadingPrice {
+            unlockHintsButton.setTitle("Loading Price...", for: .normal)
+        } else {
+            unlockHintsButton.setTitle("Unavailable", for: .normal)
+        }
+    }
+
+    private func showPurchaseMessage(_ title: String) {
+        guard viewIfLoaded?.window != nil else { return }
+        let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         self.view.backgroundColor = VIEW_BACKGROUND_COLOR
         aboutTextView.isEditable = false
         aboutTextView.backgroundColor = VIEW_BACKGROUND_COLOR
-        unlockHintsButton.setTitle("Loading Price...", for: .normal)
-        unlockHintsButton.isEnabled = false
         NotificationCenter.default.addObserver(self, selector: #selector(hintsEntitlementDidChange),
                                                name: TuringSettings.hintsEntitlementDidChange, object: nil)
-        if TuringSettings.sharedInstance.hintsUnlocked {
-            hintsEntitlementDidChange()
-        } else {
-            Task {
-                let price = await TuringSettings.sharedInstance.loadHintsPrice()
-                guard !TuringSettings.sharedInstance.hintsUnlocked else { return }
-                if let price {
-                    self.unlockHintsButton.setTitle("Buy (\(price))", for: .normal)
-                    self.unlockHintsButton.isEnabled = true
-                } else {
-                    self.unlockHintsButton.setTitle("No Connection", for: .normal)
-                }
-            }
-        }
-        self.aboutTextView.attributedText = TuringSettings.sharedInstance.aboutText
+        hintsEntitlementDidChange()
+        self.aboutTextView.attributedText = settings.aboutText
         // Do any additional setup after loading the view.
     }
 
