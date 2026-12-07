@@ -171,10 +171,13 @@ class Play_TuringTests: XCTestCase {
         XCTAssertTrue(gameIsCovered)
         XCTAssertTrue(timer.isValid, "A full-screen presentation should not stop playback.")
 
-        cover.dismiss(animated: false)
-        let gameIsRevealed = await waitUntil { game.view.window != nil }
-        XCTAssertTrue(gameIsRevealed)
-        navigation.popViewController(animated: false)
+        await withCheckedContinuation { continuation in
+            cover.dismiss(animated: false) { continuation.resume() }
+        }
+        XCTAssertTrue(game.view.window != nil)
+        XCTAssertTrue(navigation.popViewController(animated: false) === game)
+        let gameIsRemoved = await waitUntil { game.view.window == nil }
+        XCTAssertTrue(gameIsRemoved)
         XCTAssertNil(game.timer)
         XCTAssertFalse(timer.isValid, "Leaving the game should stop playback.")
     }
