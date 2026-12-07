@@ -76,7 +76,9 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        pausePlayback()
+        if isMovingFromParent || isBeingDismissed || navigationController?.isBeingDismissed == true {
+            pausePlayback()
+        }
     }
 
     override func viewDidLoad() {

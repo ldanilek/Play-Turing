@@ -138,6 +138,48 @@ class Play_TuringTests: XCTestCase {
     }
 
     @MainActor
+    func testPlaybackContinuesUnderFullScreenPresentationAndStopsWhenPopped() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let originalWindow = scene.keyWindow
+        let window = UIWindow(windowScene: scene)
+        let navigation = UINavigationController(rootViewController: UIViewController())
+        let game = ViewController()
+        let key = UUID().uuidString
+        game.challenge = TuringChallenge(startTape: [blank], goalTape: ["1"], startIndex: 0,
+                                         startState: 0, allowedCharacters: [blank, "1"], maxState: 0, name: key)
+        window.rootViewController = navigation
+        window.makeKeyAndVisible()
+        defer {
+            game.timer?.invalidate()
+            navigation.dismiss(animated: false)
+            window.isHidden = true
+            originalWindow?.makeKey()
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+        navigation.pushViewController(game, animated: false)
+        let gameIsVisible = await waitUntil { game.view.window != nil }
+        XCTAssertTrue(gameIsVisible)
+        game.resetWithRules([Rule(state: 0, read: blank, newState: 0, write: "1", direction: .right)])
+        game.stepDelay = 60
+        game.play()
+        let timer = try XCTUnwrap(game.timer)
+
+        let cover = UIViewController()
+        cover.modalPresentationStyle = .fullScreen
+        game.present(cover, animated: false)
+        let gameIsCovered = await waitUntil { game.view.window == nil }
+        XCTAssertTrue(gameIsCovered)
+        XCTAssertTrue(timer.isValid, "A full-screen presentation should not stop playback.")
+
+        cover.dismiss(animated: false)
+        let gameIsRevealed = await waitUntil { game.view.window != nil }
+        XCTAssertTrue(gameIsRevealed)
+        navigation.popViewController(animated: false)
+        XCTAssertNil(game.timer)
+        XCTAssertFalse(timer.isValid, "Leaving the game should stop playback.")
+    }
+
+    @MainActor
     private func waitUntil(_ condition: () -> Bool) async -> Bool {
         for _ in 0..<100 {
             if condition() { return true }
