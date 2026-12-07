@@ -26,35 +26,31 @@ let TAPE_SELECTED_COLOR = NAVY_BLUE_COLOR//UIColor(white: 34.0/255.0, alpha: 1)/
 let TAPE_BG_COLOR = TEAL_COLOR
 let TAPE_CHAR_COLOR = UIColor.white
 
-
 class TuringTapeView: UIView {
     let delegate: TuringTapeViewDelegate
     let id: Int
+    let accessibilityPrefix: String
     
-    var charViews: [UILabel] = []
+    var charViews: [UIButton] = []
     
     var labelWidth: CGFloat!
     
     func addCharView() {
-        let newLabel = UILabel(frame: CGRect.zero)
-        newLabel.textAlignment = NSTextAlignment.center
-        newLabel.layer.backgroundColor = TAPE_BG_COLOR.cgColor
-        newLabel.layer.borderColor = TAPE_BORDER_COLOR.cgColor
-        newLabel.layer.borderWidth = 2
-        newLabel.layer.masksToBounds = true
-        newLabel.textColor = TAPE_CHAR_COLOR
-        if #available(iOS 8.2, *) {
-            newLabel.font = UIFont.systemFont(ofSize: newLabel.font.pointSize, weight: UIFont.Weight.black)
-        } else {
-            // Fallback on earlier versions
-            newLabel.font = UIFont.systemFont(ofSize: newLabel.font.pointSize)
-        } // want weight
-        newLabel.isUserInteractionEnabled = true
-        newLabel.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(TuringTapeView.tap(_:))))
-        //newLabel.layer.cornerRadius = 5
-        newLabel.translatesAutoresizingMaskIntoConstraints = false
-        self.addSubview(newLabel)
-        self.charViews.append(newLabel)
+        let cell = UIButton(type: .custom)
+        cell.layer.backgroundColor = TAPE_BG_COLOR.cgColor
+        cell.layer.borderColor = TAPE_BORDER_COLOR.cgColor
+        cell.layer.borderWidth = 2
+        cell.layer.masksToBounds = true
+        cell.setTitleColor(TAPE_CHAR_COLOR, for: .normal)
+        cell.titleLabel?.font = .systemFont(ofSize: 17, weight: .black)
+        cell.addAction(UIAction { [weak self, weak cell] _ in
+            guard let self, let cell,
+                  let index = self.charViews.firstIndex(of: cell) else { return }
+            self.delegate.tapAtIndex(index, forView: self)
+        }, for: .primaryActionTriggered)
+        cell.translatesAutoresizingMaskIntoConstraints = false
+        self.addSubview(cell)
+        self.charViews.append(cell)
     }
     
     // animatable
@@ -116,9 +112,10 @@ class TuringTapeView: UIView {
         }
     }
     
-    init(frame: CGRect, delegate: TuringTapeViewDelegate, id: Int) {
+    init(frame: CGRect, delegate: TuringTapeViewDelegate, id: Int, accessibilityPrefix: String) {
         self.delegate = delegate
         self.id = id
+        self.accessibilityPrefix = accessibilityPrefix
         super.init(frame: frame)
         self.translatesAutoresizingMaskIntoConstraints = false
         let n = delegate.numberOfCharacters(forView: self)
@@ -135,10 +132,6 @@ class TuringTapeView: UIView {
         self.reload()
     }
     
-    @objc func tap(_ tap: UITapGestureRecognizer) {
-        delegate.tapAtIndex(charViews.index(of: tap.view as! UILabel)!, forView: self)
-    }
-    
     func reload() {
         let n = delegate.numberOfCharacters(forView: self)
         if n != self.charViews.count {
@@ -153,7 +146,8 @@ class TuringTapeView: UIView {
             self.layoutIfNeeded()
         }
         for i in 0 ..< n {
-            charViews[i].text = String(delegate.characterAtIndex(i, forView: self))
+            charViews[i].setTitle(delegate.characterAtIndex(i, forView: self), for: .normal)
+            charViews[i].accessibilityIdentifier = "\(accessibilityPrefix)-cell-\(i)"
         }
     }
     

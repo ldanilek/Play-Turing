@@ -8,6 +8,7 @@
 
 import UIKit
 import XCTest
+@testable import Play_Turing
 
 class Play_TuringTests: XCTestCase {
     
@@ -26,6 +27,16 @@ class Play_TuringTests: XCTestCase {
         XCTAssert(true, "Pass")
     }
     
+    @MainActor
+    func testLaunchTitleHasTransparentBackground() throws {
+        let storyboard = UIStoryboard(name: "LaunchScreen", bundle: Bundle(for: ViewController.self))
+        let launch = try XCTUnwrap(storyboard.instantiateInitialViewController())
+        let title = try XCTUnwrap(launch.view.subviews.compactMap { $0 as? UILabel }.first)
+        XCTAssertEqual(title.text, "Play Turing")
+        XCTAssertFalse(title.isOpaque)
+        XCTAssertEqual(title.backgroundColor?.cgColor.alpha ?? 0, 0)
+    }
+
     func testTuringMachine() {
         let rule = Rule(state: 0, read: "1", newState: 1, write: blank, direction: .right)
         let rule2 = Rule(state: 1, read: "0", newState: 1, write: blank, direction: .right)
