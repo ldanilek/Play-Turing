@@ -65,11 +65,11 @@ class TuringChallengeSelectorViewController: UIViewController, TuringTapeViewDel
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.navigationItem.backBarButtonItem?.title = "Levels" // UIBarButtonItem(title: "Levels", style: UIBarButtonItemStyle.plain, target: nil, action: "")
+        self.navigationItem.backButtonTitle = "Levels"
         self.view.backgroundColor = VIEW_BACKGROUND_COLOR
         
         for i in 0 ..< levelLines {
-            let tape = TuringTapeView(frame: CGRect.zero, delegate: self, id: i)
+            let tape = TuringTapeView(frame: .zero, delegate: self, id: i, accessibilityPrefix: "level-row-\(i)")
             tapes.append(tape)
             let tapeHead = TuringHeadView(frame: CGRect.zero)
             tapeHeads.append(tapeHead)
@@ -93,7 +93,7 @@ class TuringChallengeSelectorViewController: UIViewController, TuringTapeViewDel
             view.addConstraint(NSLayoutConstraint(item: tape, attribute: .top, relatedBy: .equal, toItem: newSpacerView, attribute: .bottom, multiplier: 1, constant: 0))
             
             if i == 0 {
-                view.addConstraint(NSLayoutConstraint(item: self.topLayoutGuide, attribute: .bottom, relatedBy: .equal, toItem: newSpacerView, attribute: .top, multiplier: 1, constant: 0))
+                view.addConstraint(NSLayoutConstraint(item: view.safeAreaLayoutGuide, attribute: .top, relatedBy: .equal, toItem: newSpacerView, attribute: .top, multiplier: 1, constant: 0))
                 tape.addConstraint(NSLayoutConstraint(item: tape, attribute: .height, relatedBy: .equal, toItem: nil, attribute: .notAnAttribute, multiplier: 1, constant: TAPE_HEIGHT))
             } else {
                 let prevtape = tapes[i-1]
@@ -104,7 +104,7 @@ class TuringChallengeSelectorViewController: UIViewController, TuringTapeViewDel
                 if i == levelLines-1 {
                     let bottomSpacerView = makeSpacerView()
                     view.addConstraint(NSLayoutConstraint(item: tape, attribute: .bottom, relatedBy: .equal, toItem: bottomSpacerView, attribute: .top, multiplier: 1, constant: 0))
-                    view.addConstraint(NSLayoutConstraint(item: self.bottomLayoutGuide, attribute: .top, relatedBy: .equal, toItem: bottomSpacerView, attribute: .bottom, multiplier: 1, constant: 0))
+                    view.addConstraint(NSLayoutConstraint(item: view.safeAreaLayoutGuide, attribute: .bottom, relatedBy: .equal, toItem: bottomSpacerView, attribute: .bottom, multiplier: 1, constant: 0))
                 }
             }
         }

@@ -114,7 +114,6 @@ class TuringChallenge: NSObject {
             return rule.storable()
             })
         UserDefaults.standard.set(r, forKey: uniqueID)
-        UserDefaults.standard.synchronize()
     }
     
     func storedRules() -> [Rule] {

@@ -12,24 +12,26 @@ class TuringSettingsViewController: UIViewController {
 
     @IBAction func unlockAllHints(_ sender: UIButton) {
         self.unlockHintsButton.isEnabled = false
-        self.unlockHintsButton.setTitle("Buying...", for: UIControlState())
-        TuringSettings.sharedInstance.downloadHints {
+        self.unlockHintsButton.setTitle("Buying...", for: .normal)
+        Task {
+            try? await TuringSettings.sharedInstance.purchaseHints()
             if TuringSettings.sharedInstance.hintsUnlocked {
-                self.unlockHintsButton.setTitle("Bought", for: UIControlState())
+                self.unlockHintsButton.setTitle("Bought", for: .normal)
             } else {
-                self.unlockHintsButton.setTitle("Buy Failed", for: UIControlState())
+                self.unlockHintsButton.setTitle("Buy Failed", for: .normal)
             }
         }
     }
     @IBAction func restorePurchase(_ sender: UIButton) {
         //
         //self.restorePurchaseButton?.setTitle("Restoring...", forState: .Normal)
-        TuringSettings.sharedInstance.restoreHints {
+        Task {
+            try? await TuringSettings.sharedInstance.restoreHints()
             if TuringSettings.sharedInstance.hintsUnlocked {
                 self.restorePurchaseButton?.isEnabled = false
-                self.restorePurchaseButton?.setTitle("Restored", for: UIControlState())
+                self.restorePurchaseButton?.setTitle("Restored", for: .normal)
                 self.unlockHintsButton.isEnabled = false
-                self.unlockHintsButton.setTitle("Bought", for: UIControlState())
+                self.unlockHintsButton.setTitle("Bought", for: .normal)
             }
         }
     }
@@ -42,19 +44,19 @@ class TuringSettingsViewController: UIViewController {
         self.view.backgroundColor = VIEW_BACKGROUND_COLOR
         aboutTextView.isEditable = false
         aboutTextView.backgroundColor = VIEW_BACKGROUND_COLOR
-        unlockHintsButton.setTitle("Loading Price...", for: UIControlState())
+        unlockHintsButton.setTitle("Loading Price...", for: .normal)
         unlockHintsButton.isEnabled = false
         if TuringSettings.sharedInstance.hintsUnlocked {
-            self.unlockHintsButton.setTitle("Bought", for: UIControlState())
+            self.unlockHintsButton.setTitle("Bought", for: .normal)
             self.restorePurchaseButton?.isEnabled = false
             //self.restorePurchaseButton?.setTitle("", forState: <#UIControlState#>)
         } else {
-            TuringSettings.sharedInstance.getHintsPriceString {
-                if let price = TuringSettings.sharedInstance.hintsPriceString {
-                    self.unlockHintsButton.setTitle("Buy (\(price))", for: UIControlState())
+            Task {
+                if let price = await TuringSettings.sharedInstance.loadHintsPrice() {
+                    self.unlockHintsButton.setTitle("Buy (\(price))", for: .normal)
                     self.unlockHintsButton.isEnabled = true
                 } else {
-                    self.unlockHintsButton.setTitle("No Connection", for: UIControlState())
+                    self.unlockHintsButton.setTitle("No Connection", for: .normal)
                 }
             }
         }

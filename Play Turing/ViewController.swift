@@ -60,7 +60,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         return true
     }
     
-    func addConstraint(_ v: UIView, at: NSLayoutAttribute, v2: AnyObject?, at2: NSLayoutAttribute, c: CGFloat = 0) {
+    func addConstraint(_ v: UIView, at: NSLayoutConstraint.Attribute, v2: AnyObject?, at2: NSLayoutConstraint.Attribute, c: CGFloat = 0) {
         view.addConstraint(NSLayoutConstraint(item: v, attribute: at, relatedBy: .equal, toItem: v2, attribute: at2, multiplier: 1, constant: c))
     }
     
@@ -86,10 +86,10 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         //self.navigationController?.navigationBar.backgroundColor = UIColor.white
         self.view.backgroundColor = VIEW_BACKGROUND_COLOR
         // Do any additional setup after loading the view, typically from a nib.
-        hintButton = UIBarButtonItem(title: "Hint", style: UIBarButtonItemStyle.plain, target: self, action: #selector(ViewController.hint(_:)))
-        resetButton = UIBarButtonItem(title: "Reset", style: UIBarButtonItemStyle.plain, target: self, action: #selector(ViewController.reset(_:)))
-        addRuleButton = UIBarButtonItem(title: "Add Rule", style: UIBarButtonItemStyle.plain, target: self, action: #selector(ViewController.addRule(_:)))
-        self.toolbarItems = [addRuleButton, UIBarButtonItem(barButtonSystemItem: UIBarButtonSystemItem.flexibleSpace, target: nil, action: nil), hintButton, UIBarButtonItem(barButtonSystemItem: UIBarButtonSystemItem.flexibleSpace, target: nil, action: nil), resetButton]
+        hintButton = UIBarButtonItem(title: "Hint", style: UIBarButtonItem.Style.plain, target: self, action: #selector(ViewController.hint(_:)))
+        resetButton = UIBarButtonItem(title: "Reset", style: UIBarButtonItem.Style.plain, target: self, action: #selector(ViewController.reset(_:)))
+        addRuleButton = UIBarButtonItem(title: "Add Rule", style: UIBarButtonItem.Style.plain, target: self, action: #selector(ViewController.addRule(_:)))
+        self.toolbarItems = [addRuleButton, UIBarButtonItem(barButtonSystemItem: UIBarButtonItem.SystemItem.flexibleSpace, target: nil, action: nil), hintButton, UIBarButtonItem(barButtonSystemItem: UIBarButtonItem.SystemItem.flexibleSpace, target: nil, action: nil), resetButton]
         
         playButton = TuringButtonView(frame: CGRect.zero)
         playButton.translatesAutoresizingMaskIntoConstraints = false
@@ -99,16 +99,17 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         addConstraint(playButton, at: .leading, v2: view, at2: .leading, c: playButtonPadding)
         addConstraint(playButton, at: .trailing, v2: view, at2: .trailing, c: -playButtonPadding)
         addConstraint(playButton, at: .height, v2: nil, at2: .notAnAttribute, c:playButtonHeight)
-        addConstraint(playButton, at: .bottom, v2: self.bottomLayoutGuide, at2: .top, c: -playButtonPadding)
-        playButton.action = { ()->Void in
+        addConstraint(playButton, at: .bottom, v2: view.safeAreaLayoutGuide, at2: .bottom, c: -playButtonPadding)
+        playButton.action = { [weak self] in
+            guard let self else { return }
             self.play(self.playButton)
         }
         
-        fastForwardButton = UIBarButtonItem(barButtonSystemItem: UIBarButtonSystemItem.fastForward, target: self, action: #selector(ViewController.fastForward(_:)))
+        fastForwardButton = UIBarButtonItem(barButtonSystemItem: UIBarButtonItem.SystemItem.fastForward, target: self, action: #selector(ViewController.fastForward(_:)))
         self.navigationItem.rightBarButtonItem = fastForwardButton
         
-        goalTapeView = TuringTapeView(frame: CGRect.zero, delegate: self, id: 1)
-        playTapeView = TuringTapeView(frame: CGRect.zero, delegate: self, id: 0)
+        goalTapeView = TuringTapeView(frame: .zero, delegate: self, id: 1, accessibilityPrefix: "goal")
+        playTapeView = TuringTapeView(frame: .zero, delegate: self, id: 0, accessibilityPrefix: "machine")
         self.view.addSubview(goalTapeView)
         self.view.addSubview(playTapeView)
         
@@ -144,15 +145,15 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         tapeHeadView.translatesAutoresizingMaskIntoConstraints = false
         ruleScrollView.translatesAutoresizingMaskIntoConstraints = false
         
-        view.addConstraint(NSLayoutConstraint(item: goalTapeView, attribute: NSLayoutAttribute.leading, relatedBy: NSLayoutRelation.equal, toItem: view, attribute: NSLayoutAttribute.leading, multiplier: 1, constant: 0))
-        view.addConstraint(NSLayoutConstraint(item: goalTapeView, attribute: NSLayoutAttribute.trailing, relatedBy: NSLayoutRelation.equal, toItem: view, attribute: NSLayoutAttribute.trailing, multiplier: 1, constant: 0))
+        view.addConstraint(NSLayoutConstraint(item: goalTapeView, attribute: NSLayoutConstraint.Attribute.leading, relatedBy: NSLayoutConstraint.Relation.equal, toItem: view, attribute: NSLayoutConstraint.Attribute.leading, multiplier: 1, constant: 0))
+        view.addConstraint(NSLayoutConstraint(item: goalTapeView, attribute: NSLayoutConstraint.Attribute.trailing, relatedBy: NSLayoutConstraint.Relation.equal, toItem: view, attribute: NSLayoutConstraint.Attribute.trailing, multiplier: 1, constant: 0))
         
         addConstraint(playTapeView, at: .leading, v2: view, at2: .leading)
         addConstraint(playTapeView, at: .trailing, v2: view, at2: .trailing)
         //addConstraint(backButton, at: .Trailing, v2: view, at2: .Trailing)
         //let topGuide = self.topLayoutGuide as AnyObject?
         
-        addConstraint(tapeLabel, at: .top, v2: self.topLayoutGuide, at2: .bottom, c: 5) // some buffer to top
+        addConstraint(tapeLabel, at: .top, v2: view.safeAreaLayoutGuide, at2: .top, c: 5) // some buffer to top
         addConstraint(goalTapeView, at: .top, v2: goalLabel, at2: .bottom)
         addConstraint(goalTapeView, at: .height, v2: nil, at2: .notAnAttribute, c: TAPE_HEIGHT)
         //addConstraint(goalLabel, at: .CenterY, v2: backButton, at2: .CenterY)
@@ -231,7 +232,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         editingRule = nil
     }
     
-    @objc func addRule(_ sender: UIButton) {
+    @objc func addRule(_ sender: UIBarButtonItem) {
         let ruleForCurrentState = playMachine.ruleToUse()
         if ruleForCurrentState != nil {
             
@@ -280,7 +281,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         tap.delegate = self
         newRuleLabel.addGestureRecognizer(tap)
         let swiper = UISwipeGestureRecognizer(target: self, action: #selector(ViewController.ruleSwiped(_:)))
-        swiper.direction = UISwipeGestureRecognizerDirection.left
+        swiper.direction = UISwipeGestureRecognizer.Direction.left
         newRuleLabel.addGestureRecognizer(swiper)
         //ruleScrollView.contentSize = CGSizeMake(view.frame.width, CGFloat(rules.count)*(RULE_HEIGHT+RULE_SPACING))
         rulesContainer.addSubview(newRuleLabel)
@@ -303,7 +304,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         if let wasRule = editingRule {
             editingRule = nil
             if wasRule != rule {
-                if let i = playMachine.rules.index(of: wasRule) {
+                if let i = playMachine.rules.firstIndex(of: wasRule) {
                     deleteRuleAtIndex(i)
                 }
             }
@@ -330,12 +331,12 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
   
     @objc func ruleTapped(_ tap: UITapGestureRecognizer) {
         //touchUp(tap.view!)
-        let index = self.ruleLabels.index(of: tap.view as! UILabel)!
+        let index = self.ruleLabels.firstIndex(of: tap.view as! UILabel)!
         editRule(playMachine.rules[index])
     }
   
     @objc func ruleSwiped(_ swipe: UISwipeGestureRecognizer) {
-        let index = self.ruleLabels.index(of: swipe.view as! UILabel)!
+        let index = self.ruleLabels.firstIndex(of: swipe.view as! UILabel)!
         // delete rule at index
         deleteRuleAtIndex(index)
     }
@@ -412,7 +413,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
             self.timer = nil
             resetWithRules(playMachine.rules)
             playButton.title = "Play"
-            playButton.enabled = true
+            playButton.isEnabled = true
         }
     }
     
@@ -449,7 +450,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
             highlightRule(nil)
             let button = timer.userInfo as! TuringButtonView
             button.title = "Play"
-            button.enabled = false
+            button.isEnabled = false
             timer.invalidate()
             self.timer = nil
         }
@@ -523,7 +524,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
         //println("new rules")
         timer?.invalidate()
         timer = nil
-        playButton.enabled = true
+        playButton.isEnabled = true
         playButton.title = "Play"
         resetButton.title = "Reload"
         if self.playMachine != nil {
@@ -629,15 +630,15 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
             flashAlert("Testing on 100 random tapes...")
             self.calculateAccuracy(andThen: { (accuracy) -> Void in
                 let percentage =  Int(round(accuracy*100))
-                var alert = UIAlertController(title: "Challenge completed with accuracy \(percentage)%", message: nil, preferredStyle: UIAlertControllerStyle.alert)
-                alert.addAction(UIAlertAction(title: "Play Again", style: UIAlertActionStyle.default, handler: { (action) -> Void in
+                var alert = UIAlertController(title: "Challenge completed with accuracy \(percentage)%", message: nil, preferredStyle: UIAlertController.Style.alert)
+                alert.addAction(UIAlertAction(title: "Play Again", style: UIAlertAction.Style.default, handler: { (action) -> Void in
                     self.reloadChallenge()
                 }))
-                alert.addAction(UIAlertAction(title: "Select Level", style: UIAlertActionStyle.default, handler: { (action) -> Void in
+                alert.addAction(UIAlertAction(title: "Select Level", style: UIAlertAction.Style.default, handler: { (action) -> Void in
                     _ = self.navigationController?.popViewController(animated: true)
                 }))
                 if self.challenge.index < MAX_CHALLENGE_INDEX {
-                    alert.addAction(UIAlertAction(title: "Next Level", style: UIAlertActionStyle.default, handler: { (action) -> Void in
+                    alert.addAction(UIAlertAction(title: "Next Level", style: UIAlertAction.Style.default, handler: { (action) -> Void in
                         self.loadNextChallenge()
                     }))
                 }
@@ -671,7 +672,7 @@ class ViewController: UIViewController, TuringTapeViewDelegate, AddRuleDelegate,
             colorChange()
         }
         if onscreen {
-            UIView.animate(withDuration: stepDelay, delay: 0, options: UIViewAnimationOptions(), animations: layoutAndColorChange, completion: nil)
+            UIView.animate(withDuration: stepDelay, delay: 0, options: [], animations: layoutAndColorChange, completion: nil)
         } else {
             colorChange()
         }
