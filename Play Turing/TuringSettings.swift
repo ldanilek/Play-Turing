@@ -26,10 +26,22 @@ final class TuringSettings {
         Task {
             for await result in Transaction.updates {
                 if case .verified(let transaction) = result, transaction.productID == HINTS_ID {
-                    if transaction.revocationDate == nil { hintsUnlocked = true }
+                    if transaction.revocationDate == nil {
+                        hintsUnlocked = true
+                    } else {
+                        hintsUnlocked = false
+                        await refreshEntitlement()
+                    }
                     await transaction.finish()
                 }
             }
+        }
+        Task { await refreshEntitlement() }
+    }
+
+    private func refreshEntitlement() async {
+        if case .verified(let transaction)? = await Transaction.latest(for: HINTS_ID) {
+            hintsUnlocked = transaction.revocationDate == nil
         }
     }
 
@@ -38,21 +50,19 @@ final class TuringSettings {
         return product?.displayPrice
     }
 
-    func purchaseHints() async throws {
-        guard let product else { return }
+    func purchaseHints() async throws -> Product.PurchaseResult? {
+        guard let product else { return nil }
         let result = try await product.purchase()
         if case .success(.verified(let transaction)) = result, transaction.productID == HINTS_ID {
-            hintsUnlocked = true
+            hintsUnlocked = transaction.revocationDate == nil
             await transaction.finish()
         }
+        return result
     }
 
     func restoreHints() async throws {
         try await AppStore.sync()
-        if case .verified(let transaction)? = await Transaction.latest(for: HINTS_ID),
-           transaction.revocationDate == nil {
-            hintsUnlocked = true
-        }
+        await refreshEntitlement()
     }
 
     var aboutText: NSAttributedString {

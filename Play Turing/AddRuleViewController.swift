@@ -96,8 +96,8 @@ class AddRuleViewController: UIViewController, UIPickerViewDataSource, UIPickerV
         self.navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(AddRuleViewController.cancel))
         self.navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .save, target: self, action: #selector(AddRuleViewController.save))
         // Do any additional setup after loading the view.
-        self.startingStateStepper.value = Double(startingState)
         self.startingStateStepper.maximumValue = Double(maxState)
+        self.startingStateStepper.value = Double(startingState)
         
         if hasFinalState {
             self.endStateStepper.maximumValue = Double(maxState+1)
@@ -160,7 +160,7 @@ class AddRuleViewController: UIViewController, UIPickerViewDataSource, UIPickerV
     }
     
     @objc func tapResultState(_ tap: UITapGestureRecognizer) {
-        self.endStateStepper.value = Double((Int(self.endStateStepper.value) + 1) % (self.maxState + 1))
+        self.endStateStepper.value = Double((Int(self.endStateStepper.value) + 1) % (Int(self.endStateStepper.maximumValue) + 1))
         self.endStateChanged(endStateStepper)
     }
     
