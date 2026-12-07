@@ -7,6 +7,7 @@
 //
 
 import UIKit
+import StoreKit
 
 class TuringSettingsViewController: UIViewController {
 
@@ -14,13 +15,21 @@ class TuringSettingsViewController: UIViewController {
         self.unlockHintsButton.isEnabled = false
         self.unlockHintsButton.setTitle("Buying...", for: .normal)
         Task {
-            try? await TuringSettings.sharedInstance.purchaseHints()
+            let result = try? await TuringSettings.sharedInstance.purchaseHints()
             if TuringSettings.sharedInstance.hintsUnlocked {
-                self.unlockHintsButton.setTitle("Bought", for: .normal)
+                self.hintsEntitlementDidChange()
             } else {
+                if case .pending = result { return }
                 self.unlockHintsButton.setTitle("Buy Failed", for: .normal)
             }
         }
+    }
+
+    @objc private func hintsEntitlementDidChange() {
+        guard TuringSettings.sharedInstance.hintsUnlocked else { return }
+        unlockHintsButton.isEnabled = false
+        unlockHintsButton.setTitle("Bought", for: .normal)
+        restorePurchaseButton?.isEnabled = false
     }
     @IBAction func restorePurchase(_ sender: UIButton) {
         //
@@ -46,13 +55,15 @@ class TuringSettingsViewController: UIViewController {
         aboutTextView.backgroundColor = VIEW_BACKGROUND_COLOR
         unlockHintsButton.setTitle("Loading Price...", for: .normal)
         unlockHintsButton.isEnabled = false
+        NotificationCenter.default.addObserver(self, selector: #selector(hintsEntitlementDidChange),
+                                               name: TuringSettings.hintsEntitlementDidChange, object: nil)
         if TuringSettings.sharedInstance.hintsUnlocked {
-            self.unlockHintsButton.setTitle("Bought", for: .normal)
-            self.restorePurchaseButton?.isEnabled = false
-            //self.restorePurchaseButton?.setTitle("", forState: <#UIControlState#>)
+            hintsEntitlementDidChange()
         } else {
             Task {
-                if let price = await TuringSettings.sharedInstance.loadHintsPrice() {
+                let price = await TuringSettings.sharedInstance.loadHintsPrice()
+                guard !TuringSettings.sharedInstance.hintsUnlocked else { return }
+                if let price {
                     self.unlockHintsButton.setTitle("Buy (\(price))", for: .normal)
                     self.unlockHintsButton.isEnabled = true
                 } else {

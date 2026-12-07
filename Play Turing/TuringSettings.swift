@@ -13,10 +13,13 @@ let HINTS_ID = "playturinghints"
 @MainActor
 final class TuringSettings {
     static let sharedInstance = TuringSettings()
+    static let hintsEntitlementDidChange = Notification.Name("hintsEntitlementDidChange")
 
     private(set) var hintsUnlocked = UserDefaults.standard.bool(forKey: HINTS_ID) {
         didSet {
+            guard hintsUnlocked != oldValue else { return }
             UserDefaults.standard.set(hintsUnlocked, forKey: HINTS_ID)
+            NotificationCenter.default.post(name: Self.hintsEntitlementDidChange, object: nil)
         }
     }
 
@@ -38,13 +41,14 @@ final class TuringSettings {
         return product?.displayPrice
     }
 
-    func purchaseHints() async throws {
-        guard let product else { return }
+    func purchaseHints() async throws -> Product.PurchaseResult? {
+        guard let product else { return nil }
         let result = try await product.purchase()
         if case .success(.verified(let transaction)) = result, transaction.productID == HINTS_ID {
             hintsUnlocked = true
             await transaction.finish()
         }
+        return result
     }
 
     func restoreHints() async throws {
