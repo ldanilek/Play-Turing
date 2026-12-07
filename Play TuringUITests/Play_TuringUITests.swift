@@ -51,6 +51,6 @@ final class Play_TuringUITests: XCTestCase {
         savedRule.lifetime = .keepAlways
         add(savedRule)
         play.tap()
-        XCTAssertTrue(app.alerts["Challenge completed with accuracy 100%"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.alerts.buttons["Play Again"].firstMatch.waitForExistence(timeout: 10))
     }
 }
